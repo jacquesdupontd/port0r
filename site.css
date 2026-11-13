@@ -414,6 +414,7 @@ h1:has(.hl), h2:has(.hl), h3:has(.hl) { line-height: 1.04; }
 :is([data-game="dirtdash"], [data-game="android_dirtdash"]) { --c: var(--earth); --on: var(--on-earth); }
 [data-game="timecrs2"] { --c: var(--sky); --on: var(--on-sky); }
 [data-game="hotd"] { --c: var(--ruby); --on: var(--on-ruby); }
+[data-game="aq2"] { --c: var(--red); --on: var(--on-blue); }
 [data-game="timecris"] { --c: var(--amber); --on: var(--on-amber); }
 :is([data-game="cop"], [data-game="vcop"]) { --c: var(--blue); --on: var(--on-blue); }
 :is([data-game="rally"], [data-game="srallyc"]) { --c: var(--yellow); --on: var(--on-yellow); }

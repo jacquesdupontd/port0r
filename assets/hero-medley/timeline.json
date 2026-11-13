@@ -1,26 +1,38 @@
 {
-  "duration": 31.366667,
+  "duration": 46.333333,
   "fade": 0.6,
   "cues": [
     {
-      "id": "cop2",
+      "id": "aq2",
       "at": 0
     },
     {
-      "id": "scud",
+      "id": "warfork",
       "at": 5.8
     },
     {
+      "id": "itd",
+      "at": 12.5
+    },
+    {
+      "id": "cop2",
+      "at": 17.7
+    },
+    {
+      "id": "scud",
+      "at": 22.9
+    },
+    {
       "id": "daytona-cockpit",
-      "at": 11.6
+      "at": 28.7
     },
     {
       "id": "android",
-      "at": 18.0
+      "at": 35.1
     },
     {
       "id": "immersive",
-      "at": 24.4
+      "at": 41.5
     }
   ]
 }

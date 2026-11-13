@@ -15,6 +15,11 @@ html { -webkit-text-size-adjust: 100%; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+/* Au doigt, pas de barre de défilement qui PREND DE LA PLACE (06/12/2026, Guillaume : « Tu le vois que ça n'est pas centré
+   oui ? ») : une barre stylée par ::-webkit-scrollbar devient une barre classique dans la WebView Android, et mangeait ~8 px
+   à droite de chaque page Igor dans Tether (radio, chat) : le contenu paraissait décalé à gauche. Au doigt, on fait défiler
+   sans barre, comme partout sur Android. Les ordinateurs gardent leur barre fine. */
+@media (pointer: coarse) { ::-webkit-scrollbar { width: 0; height: 0; } }
 
 /* ─── CSS VARIABLES (defaults — overridden by theme bridge) ─── */
 :root {

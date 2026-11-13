@@ -4,6 +4,30 @@
    All iframe pages import this via <script src="/static/igor.js">
    ═══════════════════════════════════════════════════════════════ */
 
+/* LANGUE D'IGOR (11/12/2026, langues dans data/i18n/langues.json) : le traducteur des pages (static/i18n/runtime.js), chargé ici pour les 59 pages qui
+   incluent igor.js. Hors de la langue source, la page reste voilée le temps de la première passe (1,5 s au plus). */
+(function () {
+  try {
+    if (window.__igorI18nCharge) return;
+    window.__igorI18nCharge = 1;
+    var voiler = false;           // hors de la langue source (toutes deux connues de la visite précédente) : voile
+    try {
+      var l = localStorage.getItem('igor_lang'), src = localStorage.getItem('igor_lang_source');
+      voiler = !!(l && src && l !== src) && localStorage.getItem('igor_i18n_off') !== '1';
+    } catch (e) { /* */ }
+    if (voiler) {
+      var st = document.createElement('style');
+      st.textContent = 'html.i18n-attente body{visibility:hidden !important}';
+      (document.head || document.documentElement).appendChild(st);
+      document.documentElement.classList.add('i18n-attente');
+      setTimeout(function () { document.documentElement.classList.remove('i18n-attente'); }, 1500);
+    }
+    var sc = document.createElement('script');
+    sc.src = '/static/i18n/runtime.js?v=2';
+    (document.head || document.documentElement).appendChild(sc);
+  } catch (e) { /* jamais bloquant */ }
+})();
+
 (function () {
   'use strict';
 
@@ -397,6 +421,14 @@
     return c;
   }
 
+  // Moteur partagé avec Tether (static/js/living-ui.js), chargé une fois par page.
+  if (!window.LivingUI && !document.querySelector('script[src*="living-ui.js"]')) {
+    var lv = document.createElement('script');
+    lv.src = '/static/js/living-ui.js';
+    lv.async = true;
+    document.head.appendChild(lv);
+  }
+
   function showToast(message, type, duration) {
     type = type || 'info';
     duration = duration || 3000;
@@ -419,6 +451,8 @@
     // Trigger animation
     requestAnimationFrame(function () {
       toast.classList.add('show');
+      // Signature Living UI : l'icône traverse vers la gauche en déroulant le message, puis fait un tour.
+      if (window.LivingUI) window.LivingUI.spill(toast, toast.firstElementChild, toast.querySelector('span'));
     });
 
     // Auto-remove
@@ -446,8 +480,19 @@
     return '';
   }
 
+  function _isTetherIsland() {
+    var html = document.documentElement;
+    if (html.hasAttribute('data-tether-island') || html.classList.contains('tether-mac-island')) return true;
+    try { if (/[?&]island=1(?:&|$)/.test(location.search)) return true; } catch (e) {}
+    return false;
+  }
+
   function initTheme() {
     var pv = _twPreviewId();
+    // Îlot Tether (/chat-island?island=1, /files-island?island=1, etc.) : le thème choisi dans
+    // Tether (tm_theme_data / ThemeStore / ui-prefs) est souverain — ne JAMAIS l'écraser par
+    // /api/themes/active (qui retirait !important sur documentElement et repeignait html.chat-v2).
+    if (!pv && _isTetherIsland()) return;
     fetch(pv ? '/api/themes/' + encodeURIComponent(pv) : '/api/themes/active')
       .then(function (r) { return r.json(); })
       .then(function (theme) {
@@ -461,6 +506,7 @@
   // Listen for theme broadcasts from parent (dashboard shell)
   window.addEventListener('message', function (e) {
     if (e.data && e.data.type === 'theme-weaver-apply' && e.data.theme) {
+      if (!_twPreviewId() && _isTetherIsland()) return;
       applyThemeBridge(e.data.theme, document.documentElement);
     }
   });
